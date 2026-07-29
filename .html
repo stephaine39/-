@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>精一家具认证中心</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        .container { max-width: 480px; margin: 0 auto; }
+
+        /* 头部 */
+        .header {
+            background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%);
+            padding: 24px 20px;
+            color: white;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 20px rgba(26,35,126,0.3);
+        }
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .header-icon {
+            width: 44px; height: 44px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .header-title { margin: 0; font-size: 20px; font-weight: 700; }
+        .header-subtitle { margin: 4px 0 0; font-size: 12px; opacity: 0.85; }
+
+        /* 搜索框 */
+        .search-wrap { position: relative; }
+        .search-input {
+            width: 100%; padding: 12px 16px 12px 44px;
+            border: none; border-radius: 12px;
+            font-size: 14px; background: rgba(255,255,255,0.95);
+            color: #333; outline: none;
+        }
+        .search-icon {
+            position: absolute; left: 16px; top: 50%;
+            transform: translateY(-50%); font-size: 16px; color: #999;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 10px; padding: 16px;
+        }
+        .stat-card {
+            background: white; border-radius: 14px;
+            padding: 14px 8px; text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .stat-num { font-size: 24px; font-weight: 800; }
+        .stat-num.blue { color: #1a237e; }
+        .stat-num.green { color: #2e7d32; }
+        .stat-num.orange { color: #e65100; }
+        .stat-label { font-size: 11px; color: #888; margin-top: 4px; }
+
+        /* 筛选标签 */
+        .filter-bar {
+            padding: 0 16px 12px;
+            display: flex; gap: 8px;
+            overflow-x: auto; white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+        .filter-bar::-webkit-scrollbar { display: none; }
+        .filter-btn {
+            padding: 6px 16px; border-radius: 20px;
+            border: 1px solid #ddd; font-size: 13px;
+            cursor: pointer; background: white; color: #555;
+            font-weight: 500; transition: all 0.2s;
+        }
+        .filter-btn.active {
+            background: #1a237e; color: white; border-color: #1a237e;
+        }
+
+        /* 认证列表 */
+        .cert-list { padding: 0 16px 24px; }
+        .cert-card {
+            background: white; border-radius: 16px;
+            padding: 16px; margin-bottom: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border-left: 4px solid;
+            transition: transform 0.2s;
+        }
+        .cert-card:hover { transform: translateX(4px); }
+        .cert-inner { display: flex; align-items: flex-start; gap: 12px; }
+        .cert-icon-wrap {
+            width: 44px; height: 44px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; flex-shrink: 0;
+        }
+        .cert-body { flex: 1; min-width: 0; }
+        .cert-title-row {
+            display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+        }
+        .cert-name { margin: 0; font-size: 15px; font-weight: 700; color: #222; line-height: 1.3; }
+        .cert-badge {
+            padding: 2px 8px; border-radius: 10px;
+            font-size: 10px; font-weight: 600; flex-shrink: 0;
+        }
+        .cert-desc { margin: 0 0 8px; font-size: 12px; color: #666; line-height: 1.5; }
+        .cert-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .cert-tag {
+            padding: 2px 8px; background: #f0f2f5;
+            border-radius: 6px; font-size: 11px; color: #666;
+        }
+        .cert-footer {
+            display: flex; justify-content: space-between;
+            align-items: center; font-size: 11px; color: #999;
+            border-top: 1px solid #f0f0f0; padding-top: 8px;
+        }
+        .cert-status { font-weight: 600; }
+        .cert-status.active { color: #2e7d32; }
+        .cert-status.honor { color: #e65100; }
+        .cert-status.lead { color: #1565c0; }
+
+        /* 证书图片区域 */
+        .cert-image-section {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #e0e0e0;
+        }
+        .cert-image-label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .cert-image-upload {
+            border: 2px dashed #c5cae9;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fafbfc;
+            position: relative;
+            overflow: hidden;
+        }
+        .cert-image-upload:hover {
+            border-color: #3949ab;
+            background: #e8eaf6;
+        }
+        .cert-image-upload.has-image {
+            border-style: solid;
+            border-color: #3949ab;
+            padding: 0;
+            background: white;
+        }
+        .cert-image-upload .upload-placeholder {
+            color: #9e9e9e;
+            font-size: 13px;
+        }
+        .cert-image-upload .upload-placeholder .upload-icon {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .cert-image-upload input[type="file"] {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .cert-image-preview {
+            width: 100%;
+            max-height: 200px;
+            object-fit: contain;
+            border-radius: 10px;
+            display: block;
+        }
+        .cert-image-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            justify-content: flex-end;
+        }
+        .cert-image-btn {
+            padding: 4px 12px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            background: white;
+            font-size: 11px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .cert-image-btn:hover {
+            background: #f5f5f5;
+            border-color: #3949ab;
+            color: #3949ab;
+        }
+        .cert-image-btn.delete:hover {
+            border-color: #c62828;
+            color: #c62828;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center; padding: 60px 20px; color: #999;
+        }
+        .empty-icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-title { font-size: 15px; }
+        .empty-subtitle { font-size: 12px; margin-top: 8px; }
+
+        /* 底部 */
+        .footer {
+            text-align: center; padding: 20px;
+            color: #aaa; font-size: 12px;
+        }
+
+        /* 保存按钮 */
+        .save-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: white;
+            padding: 12px 16px;
+            box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+            max-width: 480px;
+            margin: 0 auto;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .save-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .save-btn-primary {
+            background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%);
+            color: white;
+        }
+        .save-btn-primary:hover {
+            opacity: 0.9;
+        }
+        .save-btn-secondary {
+            background: #f0f2f5;
+            color: #555;
+        }
+        .save-btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        .save-toast {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 14px;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .save-toast.show {
+            opacity: 1;
+        }
+
+        /* 底部留白，避免被固定按钮遮挡 */
+        .bottom-spacer {
+            height: 80px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 头部 -->
+    <div class="header">
+        <div class="header-top">
+            <div class="header-icon">🏢</div>
+            <div>
+                <h1 class="header-title">精一家具认证中心</h1>
+                <p class="header-subtitle">广东精一家具股份有限公司</p>
+            </div>
+        </div>
+        <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索认证名称、编号或标准..." oninput="filterCerts()">
+        </div>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-num blue">12</div>
+            <div class="stat-label">体系认证</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num green">18</div>
+            <div class="stat-label">产品认证</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num orange">700+</div>
+            <div class="stat-label">专利认证</div>
+        </div>
+    </div>
+
+    <!-- 筛选标签 -->
+    <div class="filter-bar">
+        <button class="filter-btn active" onclick="setFilter('all')" id="btn-all">全部</button>
+        <button class="filter-btn" onclick="setFilter('system')" id="btn-system">体系认证</button>
+        <button class="filter-btn" onclick="setFilter('product')" id="btn-product">产品认证</button>
+        <button class="filter-btn" onclick="setFilter('green')" id="btn-green">绿色环保</button>
+        <button class="filter-btn" onclick="setFilter('international')" id="btn-international">国际认证</button>
+    </div>
+
+    <!-- 认证列表 -->
+    <div class="cert-list" id="certList"></div>
+
+    <!-- 底部留白 -->
+    <div class="bottom-spacer"></div>
+
+    <!-- 底部信息 -->
+    <div class="footer">
+        <p>数据来源于精一家具公开信息</p>
+        <p>更新时间：2026年7月</p>
+    </div>
+</div>
+
+<!-- 固定保存按钮栏 -->
+<div class="save-bar">
+    <button class="save-btn save-btn-secondary" onclick="exportData()">📤 导出数据</button>
+    <button class="save-btn save-btn-primary" onclick="saveAll()">💾 保存所有图片</button>
+</div>
+
+<!-- 提示弹窗 -->
+<div class="save-toast" id="saveToast"></div>
+
+<script>
+const certs = [
+    {
+        id: 1, name: "ISO 9001 质量管理体系认证", type: "system", category: "体系认证",
+        org: "第三方认证机构", status: "有效", scope: "办公座椅研发、生产、销售及售后服务",
+        desc: "国际通用质量管理标准，确保产品质量稳定性和一致性",
+        icon: "📋", color: "#1a237e", tags: ["ISO", "质量管理"]
+    },
+    {
+        id: 2, name: "ISO 14001 环境管理体系认证", type: "system", category: "体系认证",
+        org: "第三方认证机构", status: "有效", scope: "办公座椅生产全过程环境管理",
+        desc: "国际环境管理标准，规范企业环保责任与绿色生产",
+        icon: "🌿", color: "#2e7d32", tags: ["ISO", "环境管理"]
+    },
+    {
+        id: 3, name: "ISO 45001 职业健康安全管理体系认证", type: "system", category: "体系认证",
+        org: "第三方认证机构", status: "有效", scope: "员工职业健康与安全生产管理",
+        desc: "保障员工职业健康安全，规范生产现场安全管理",
+        icon: "🛡️", color: "#c62828", tags: ["ISO", "安全"]
+    },
+    {
+        id: 4, name: "CNAS 国家认可检测中心", type: "system", category: "体系认证",
+        org: "中国合格评定国家认可委员会", status: "有效", scope: "办公家具产品检测与认证",
+        desc: "国内领先的办公家具检测中心，配备人体工学、材料力学、环境模拟等设备",
+        icon: "🔬", color: "#1565c0", tags: ["检测", "实验室"]
+    },
+    {
+        id: 5, name: "TÜV南德检测认证合作实验室", type: "system", category: "体系认证",
+        org: "TÜV南德意志集团", status: "有效", scope: "家具产品国际合规性检测",
+        desc: "检测能力达国际标准，符合家具产品测试法规要求，助力产品出海",
+        icon: "🏆", color: "#00695c", tags: ["TÜV", "国际"]
+    },
+    {
+        id: 6, name: "省级工业设计中心", type: "system", category: "体系认证",
+        org: "广东省工业和信息化厅", status: "有效", scope: "办公家具工业设计创新",
+        desc: "第七批省级工业设计中心，从产品设计创新迈向新质生产力发展",
+        icon: "🎨", color: "#6a1b9a", tags: ["设计", "省级"]
+    },
+    {
+        id: 7, name: "国家高新技术企业", type: "system", category: "体系认证",
+        org: "科技部/财政部/税务总局", status: "有效", scope: "办公座椅研发与制造",
+        desc: "专注办公座椅研发、生产与销售，具备全产业链整合能力",
+        icon: "🔧", color: "#0277bd", tags: ["高新", "技术"]
+    },
+    {
+        id: 8, name: "Works with WELL 授权认证", type: "product", category: "产品认证",
+        org: "WELL认证机构", status: "有效", scope: "POLY系列产品",
+        desc: "接轨国际健康建筑标准，产品通过严谨科学验证与多维度性能审核",
+        icon: "💚", color: "#43a047", tags: ["WELL", "健康"]
+    },
+    {
+        id: 9, name: "GREENGUARD GOLD 绿色卫士金级认证", type: "green", category: "绿色环保",
+        org: "UL环境研究院", status: "有效", scope: "全线产品VOC排放",
+        desc: "全球最严格的室内空气质量认证之一，确保产品低VOC排放",
+        icon: "🌱", color: "#2e7d32", tags: ["绿色", "VOC"]
+    },
+    {
+        id: 10, name: "FSC-COC 森林产销监管链认证", type: "green", category: "绿色环保",
+        org: "森林管理委员会", status: "有效", scope: "木材原料采购与使用",
+        desc: "木材原料可追溯，确保来源于负责任管理的森林",
+        icon: "🌲", color: "#558b2f", tags: ["FSC", "森林"]
+    },
+    {
+        id: 11, name: "CFCC 中国森林认证", type: "green", category: "绿色环保",
+        org: "中国森林认证委员会", status: "有效", scope: "木材原料",
+        desc: "中国森林认证体系，确保木材来源合法可持续",
+        icon: "🍃", color: "#33691e", tags: ["CFCC", "森林"]
+    },
+    {
+        id: 12, name: "GRS 全球再生标准认证", type: "green", category: "绿色环保",
+        org: "Textile Exchange", status: "有效", scope: "再生材料使用",
+        desc: "废旧塑料可回收，全维度符合国际环保标准",
+        icon: "♻️", color: "#00796b", tags: ["GRS", "再生"]
+    },
+    {
+        id: 13, name: "中国环境标志认证（十环认证）", type: "green", category: "绿色环保",
+        org: "中国质量认证中心", status: "有效", scope: "木家具、软体家具、金属家具",
+        desc: "甲醛释放量≤0.124mg/m³，重金属限值达标",
+        icon: "🔟", color: "#1b5e20", tags: ["十环", "环保"]
+    },
+    {
+        id: 14, name: "中国环保产品认证（CQC）", type: "product", category: "产品认证",
+        org: "中国质量认证中心", status: "有效", scope: "木制/金属办公家具、软体沙发",
+        desc: "国家权威环保产品认证，覆盖主要办公家具品类",
+        icon: "✅", color: "#1565c0", tags: ["CQC", "环保产品"]
+    },
+    {
+        id: 15, name: "BIFMA 办公家具安全认证", type: "international", category: "国际认证",
+        org: "BIFMA国际", status: "有效", scope: "办公椅耐久性与安全性",
+        desc: "10万次座椅旋转测试等严苛标准，确保产品安全可靠",
+        icon: "🪑", color: "#283593", tags: ["BIFMA", "美国"]
+    },
+    {
+        id: 16, name: "CE 欧盟安全认证", type: "international", category: "国际认证",
+        org: "欧盟公告机构", status: "有效", scope: "出口欧盟家具产品",
+        desc: "符合EN 12521、EN 1335等欧盟家具安全标准",
+        icon: "🇪🇺", color: "#1a237e", tags: ["CE", "欧盟"]
+    },
+    {
+        id: 17, name: "GB/T 3324-2017 家具通用技术条件", type: "product", category: "产品认证",
+        org: "国家标准化管理委员会", status: "有效", scope: "全品类家具",
+        desc: "结构安全、耐久性测试等国家强制标准符合性",
+        icon: "📏", color: "#455a64", tags: ["国标", "强制"]
+    },
+    {
+        id: 18, name: "德国红点设计奖", type: "product", category: "产品认证",
+        org: "德国设计协会", status: "荣誉", scope: "多款产品设计",
+        desc: "国际工业设计顶级奖项，累计斩获超30项国内外权威大奖",
+        icon: "🔴", color: "#b71c1c", tags: ["红点", "设计奖"]
+    },
+    {
+        id: 19, name: "iF 设计奖", type: "product", category: "产品认证",
+        org: "iF国际论坛设计", status: "荣誉", scope: "多款产品设计",
+        desc: "全球最具影响力的设计奖项之一",
+        icon: "🏅", color: "#e65100", tags: ["iF", "设计奖"]
+    },
+    {
+        id: 20, name: "美国IDEA设计奖", type: "product", category: "产品认证",
+        org: "美国工业设计协会", status: "荣誉", scope: "多款产品设计",
+        desc: "美国工业设计优秀奖，国际三大设计奖之一",
+        icon: "🇺🇸", color: "#0d47a1", tags: ["IDEA", "美国"]
+    },
+    {
+        id: 21, name: "定制服务认证", type: "system", category: "体系认证",
+        org: "第三方认证机构", status: "有效", scope: "设计开发、制造、销售、安装、售后",
+        desc: "涵盖人造板、钢木、金属、软体家具全流程定制服务",
+        icon: "🎯", color: "#6a1b9a", tags: ["定制", "服务"]
+    },
+    {
+        id: 22, name: "售后服务认证", type: "system", category: "体系认证",
+        org: "第三方认证机构", status: "有效", scope: "全国售后服务网络",
+        desc: "符合GB/T37652-2019家具售后服务要求标准",
+        icon: "🤝", color: "#00695c", tags: ["售后", "服务"]
+    },
+    {
+        id: 23, name: "绿色工厂/企业评价", type: "green", category: "绿色环保",
+        org: "工信部", status: "有效", scope: "全厂绿色制造",
+        desc: "响应碳中和政策，产业园光伏装机容量超5000KW",
+        icon: "🏭", color: "#2e7d32", tags: ["绿色工厂", "低碳"]
+    },
+    {
+        id: 24, name: "绿色供应链评价", type: "green", category: "绿色环保",
+        org: "第三方机构", status: "有效", scope: "供应链全环节",
+        desc: "从原材料到成品全链条绿色管理评价",
+        icon: "🔗", color: "#388e3c", tags: ["供应链", "绿色"]
+    },
+    {
+        id: 25, name: "企业信用评价AAA级", type: "system", category: "体系认证",
+        org: "信用评级机构", status: "有效", scope: "企业信用等级",
+        desc: "最高信用等级评定，体现企业履约能力与商业信誉",
+        icon: "⭐", color: "#f9a825", tags: ["AAA", "信用"]
+    },
+    {
+        id: 26, name: "红棉奖", type: "product", category: "产品认证",
+        org: "广州设计周", status: "荣誉", scope: "产品设计创新",
+        desc: "中国原创设计权威奖项",
+        icon: "🌺", color: "#c62828", tags: ["红棉奖", "设计"]
+    },
+    {
+        id: 27, name: "佛山市长杯工业设计奖", type: "product", category: "产品认证",
+        org: "佛山市政府", status: "荣誉", scope: "工业设计成果",
+        desc: "佛山市最高工业设计荣誉奖项",
+        icon: "🏆", color: "#e65100", tags: ["市长杯", "佛山"]
+    },
+    {
+        id: 28, name: "《办公椅设计指南和用户体验测评方法》团体标准", type: "system", category: "体系认证",
+        org: "行业协会", status: "主导制定", scope: "办公椅行业",
+        desc: "2024年主导制定，填补国内办公椅设计领域标准空白",
+        icon: "📐", color: "#5e35b1", tags: ["标准", "主导"]
+    },
+    {
+        id: 29, name: "有害物质限量认证", type: "product", category: "产品认证",
+        org: "第三方机构", status: "有效", scope: "产品有害物质控制",
+        desc: "甲醛、VOC、重金属等有害物质严格限量控制",
+        icon: "🧪", color: "#ad1457", tags: ["有害物质", "限量"]
+    },
+    {
+        id: 30, name: "产品耐久性认证", type: "product", category: "产品认证",
+        org: "第三方机构", status: "有效", scope: "产品使用寿命测试",
+        desc: "通过严苛耐久性测试，确保产品长期使用可靠性",
+        icon: "⏱️", color: "#455a64", tags: ["耐久", "测试"]
+    }
+];
+
+// 存储已上传的图片（使用 localStorage 持久化）
+const STORAGE_KEY = 'jingyi_cert_images';
+let certImages = {};
+
+// 从 localStorage 加载
+function loadImages() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            certImages = JSON.parse(saved);
+        }
+    } catch (e) {
+        certImages = {};
+    }
+}
+
+// 保存到 localStorage
+function persistImages() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(certImages));
+    } catch (e) {
+        showToast('保存失败：存储空间不足', 3000);
+    }
+}
+
+let currentFilter = 'all';
+
+function getStatusClass(status) {
+    if (status === '有效') return 'active';
+    if (status === '荣誉') return 'honor';
+    if (status === '主导制定') return 'lead';
+    return 'active';
+}
+
+function handleImageUpload(certId, input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+        showToast('请上传图片文件', 2000);
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        showToast('图片大小不能超过5MB', 2000);
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        certImages[certId] = e.target.result;
+        persistImages();
+        renderImageArea(certId);
+        showToast('图片上传成功', 1500);
+    };
+    reader.readAsDataURL(file);
+}
+
+function deleteImage(certId) {
+    delete certImages[certId];
+    persistImages();
+    renderImageArea(certId);
+    showToast('图片已删除', 1500);
+}
+
+function renderImageArea(certId) {
+    const container = document.getElementById('img-area-' + certId);
+    if (!container) return;
+
+    const hasImage = certImages[certId];
+
+    if (hasImage) {
+        container.innerHTML = `
+            <div class="cert-image-upload has-image">
+                <img src="${certImages[certId]}" class="cert-image-preview" alt="证书图片">
+                <input type="file" accept="image/*" onchange="handleImageUpload(${certId}, this)">
+            </div>
+            <div class="cert-image-actions">
+                <button class="cert-image-btn" onclick="document.getElementById('img-area-${certId}').querySelector('input[type=file]').click()">🔄 更换图片</button>
+                <button class="cert-image-btn delete" onclick="deleteImage(${certId})">🗑️ 删除图片</button>
+            </div>
+        `;
+    } else {
+        container.innerHTML = `
+            <div class="cert-image-upload">
+                <div class="upload-placeholder">
+                    <span class="upload-icon">📷</span>
+                    <div>点击上传证书图片</div>
+                    <div style="font-size: 11px; margin-top: 4px; color: #bbb;">支持 JPG、PNG、GIF，最大5MB</div>
+                </div>
+                <input type="file" accept="image/*" onchange="handleImageUpload(${certId}, this)">
+            </div>
+        `;
+    }
+}
+
+function renderCerts(filter, search) {
+    const list = document.getElementById('certList');
+    let filtered = certs;
+
+    if (filter !== 'all') {
+        filtered = filtered.filter(c => c.type === filter);
+    }
+
+    if (search) {
+        const s = search.toLowerCase();
+        filtered = filtered.filter(c => 
+            c.name.toLowerCase().includes(s) || 
+            c.desc.toLowerCase().includes(s) ||
+            c.tags.some(t => t.toLowerCase().includes(s)) ||
+            c.org.toLowerCase().includes(s)
+        );
+    }
+
+    if (filtered.length === 0) {
+        list.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">🔍</div>
+                <div class="empty-title">未找到相关认证</div>
+                <div class="empty-subtitle">请尝试其他关键词</div>
+            </div>`;
+        return;
+    }
+
+    list.innerHTML = filtered.map(cert => `
+        <div class="cert-card" style="border-left-color: ${cert.color};" data-cert-id="${cert.id}">
+            <div class="cert-inner">
+                <div class="cert-icon-wrap" style="background: ${cert.color}15;">${cert.icon}</div>
+                <div class="cert-body">
+                    <div class="cert-title-row">
+                        <h3 class="cert-name">${cert.name}</h3>
+                        <span class="cert-badge" style="background: ${cert.color}15; color: ${cert.color};">${cert.category}</span>
+                    </div>
+                    <p class="cert-desc">${cert.desc}</p>
+                    <div class="cert-tags">
+                        ${cert.tags.map(tag => `<span class="cert-tag">${tag}</span>`).join('')}
+                    </div>
+                    <div class="cert-footer">
+                        <span>🏛️ ${cert.org}</span>
+                        <span class="cert-status ${getStatusClass(cert.status)}">● ${cert.status}</span>
+                    </div>
+
+                    <!-- 证书图片上传区域 -->
+                    <div class="cert-image-section">
+                        <div class="cert-image-label">
+                            📄 证书图片
+                            ${certImages[cert.id] ? '<span style="color: #2e7d32;">✓ 已上传</span>' : '<span style="color: #999;">未上传</span>'}
+                        </div>
+                        <div id="img-area-${cert.id}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    // 渲染每个卡片的图片区域
+    filtered.forEach(cert => {
+        renderImageArea(cert.id);
+    });
+}
+
+function setFilter(type) {
+    currentFilter = type;
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('btn-' + type).classList.add('active');
+    const search = document.getElementById('searchInput').value;
+    renderCerts(type, search);
+}
+
+function filterCerts() {
+    const search = document.getElementById('searchInput').value;
+    renderCerts(currentFilter, search);
+}
+
+function showToast(msg, duration) {
+    const toast = document.getElementById('saveToast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), duration);
+}
+
+// 保存所有图片到本地（批量下载）
+function saveAll() {
+    const ids = Object.keys(certImages);
+    if (ids.length === 0) {
+        showToast('暂无已上传的图片', 2000);
+        return;
+    }
+
+    ids.forEach((id, index) => {
+        setTimeout(() => {
+            const cert = certs.find(c => c.id == id);
+            const link = document.createElement('a');
+            link.href = certImages[id];
+            link.download = `精一_${cert.name.replace(/[\/:*?"<>|]/g, '_')}.png`;
+            link.click();
+        }, index * 300);
+    });
+
+    showToast(`开始下载 ${ids.length} 张证书图片...`, 2000);
+}
+
+// 导出数据（JSON格式，包含图片base64）
+function exportData() {
+    const data = {
+        company: "广东精一家具股份有限公司",
+        exportTime: new Date().toLocaleString('zh-CN'),
+        totalCerts: certs.length,
+        uploadedImages: Object.keys(certImages).length,
+        certs: certs.map(cert => ({
+            ...cert,
+            hasImage: !!certImages[cert.id],
+            imageData: certImages[cert.id] || null
+        }))
+    };
+
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `精一家具认证数据_${new Date().toISOString().slice(0,10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+
+    showToast('数据导出成功', 1500);
+}
+
+// 初始化
+loadImages();
+renderCerts('all', '');
+</script>
+</body>
+</html>
